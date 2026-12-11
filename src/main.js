@@ -465,4 +465,64 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // --- Transición suave desde Landing hacia Colección ---
+    const colLinks = document.querySelectorAll('a[href="coleccion.html"], a[href$="/coleccion.html"]');
+    if (colLinks.length > 0) {
+        let prefetched = false;
+        const prefetchCollection = () => {
+            if (prefetched) return;
+            prefetched = true;
+            const link = document.createElement('link');
+            link.rel = 'prefetch';
+            link.href = 'coleccion.html';
+            document.head.appendChild(link);
+        };
+
+        const removeCurtain = () => {
+            document.getElementById('tj-col-curtain')?.remove();
+        };
+        window.addEventListener('pageshow', removeCurtain);
+
+        colLinks.forEach((anchor) => {
+            anchor.addEventListener('pointerenter', prefetchCollection, { once: true, passive: true });
+            anchor.addEventListener('touchstart', prefetchCollection, { once: true, passive: true });
+            anchor.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+                e.preventDefault();
+                prefetchCollection();
+                sessionStorage.setItem('torrealba_col_transition', '1');
+
+                let curtain = document.getElementById('tj-col-curtain');
+                if (!curtain) {
+                    curtain = document.createElement('div');
+                    curtain.id = 'tj-col-curtain';
+                    curtain.className = 'tj-col-curtain';
+                    curtain.setAttribute('aria-hidden', 'true');
+                    curtain.innerHTML = `
+                        <div class="tj-col-curtain__inner">
+                            <svg class="tj-col-curtain__ring" viewBox="0 0 64 64" fill="none">
+                                <circle cx="32" cy="32" r="28" stroke="#d4af37" stroke-width="1" />
+                                <circle cx="32" cy="32" r="22" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="1.5 6" opacity="0.75" />
+                            </svg>
+                            <span class="tj-col-curtain__kicker">Nueva Colección</span>
+                            <div class="tj-col-curtain__title">Hilo de <span>Oro</span></div>
+                        </div>
+                    `;
+                    document.body.appendChild(curtain);
+                }
+
+                requestAnimationFrame(() => {
+                    curtain.classList.add('is-active');
+                });
+
+                const targetHref = anchor.href;
+                setTimeout(() => {
+                    window.location.href = targetHref;
+                }, 520);
+            });
+        });
+    }
 });

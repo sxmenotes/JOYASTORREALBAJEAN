@@ -114,6 +114,38 @@
     <div id="gallery-mosaic-container" class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-[150px] md:auto-rows-[250px] gap-4 grid-flow-dense">
         <!-- Content gets injected here by JS -->
     </div>
+
+    <!-- Banner compacto Nueva Colección ("Hilo de Oro") -->
+    <div class="max-w-4xl mx-auto px-margin-mobile md:px-margin-desktop mt-16 mb-4 reveal-on-scroll">
+        <div class="relative overflow-hidden bg-[#faf8f4] border border-secondary/35 p-6 sm:p-8 shadow-sm">
+            <div class="pointer-events-none absolute inset-[8px] border border-secondary/25"></div>
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+                <a href="coleccion.html" class="group relative shrink-0 w-full sm:w-44 aspect-[3/2] block" aria-label="Visitar Colección Hilo de Oro">
+                    <div class="absolute inset-0 translate-x-2 translate-y-2 border border-secondary/45 rounded-[3px] transition-transform duration-500 group-hover:translate-x-1.5 group-hover:translate-y-1.5"></div>
+                    <div class="relative w-full h-full overflow-hidden rounded-[3px] border border-primary/10 bg-surface-container-low">
+                        <img src="assets/coleccion/foto-01.webp" alt="Colección Hilo de Oro — Torrealba Joyas" loading="lazy" decoding="async"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                </a>
+                <div class="flex-1 text-center sm:text-left">
+                    <span class="block font-label-caps text-[10px] tracking-[0.28em] text-[#a9841c] uppercase mb-1.5">
+                        Nueva Sesión Fotográfica · 47 Instantes
+                    </span>
+                    <h2 class="font-headline-md text-2xl md:text-3xl text-primary italic leading-tight mb-2">
+                        Colección <span class="font-['Great_Vibes'] not-italic text-[#D4AF37] text-[1.22em] font-normal ml-1">Hilo de Oro</span>
+                    </h2>
+                    <p class="font-body-md text-sm text-on-surface/75 leading-relaxed">
+                        Un recorrido fotográfico por nuestra orfebrería artesanal y tradicional.
+                    </p>
+                </div>
+                <a href="coleccion.html"
+                    class="shrink-0 inline-flex items-center justify-center gap-2.5 bg-primary text-on-primary font-label-caps text-[11px] px-6 py-3.5 uppercase tracking-[0.2em] hover:bg-secondary transition-colors duration-300 group">
+                    <span>Explorar</span>
+                    <span aria-hidden="true" class="transform group-hover:translate-x-1 transition-transform duration-300">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- Lightbox Modal -->

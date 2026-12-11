@@ -13,49 +13,77 @@
 import './coleccion.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import coleccionData from './coleccion-data.json';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 /* ───────────────────────── Datos ───────────────────────── */
-const modules = import.meta.glob('../assets/coleccion/*.{jpg,jpeg,png,webp,avif}', {
+const displayModules = import.meta.glob('../assets/coleccion/*.webp', {
     eager: true,
     query: '?url',
     import: 'default',
 });
-const sources = Object.keys(modules).sort().map((k) => modules[k]);
+const hdModules = import.meta.glob('../assets/coleccion/hd/*.webp', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+});
 
-const PROTOTYPE_TARGET = 45; // solo se usa mientras haya < 40 fotos reales
-const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const fileId = (p) => p.split('/').pop().replace(/\.webp$/i, '');
+const displayById = Object.fromEntries(Object.entries(displayModules).map(([k, v]) => [fileId(k), v]));
+const hdById = Object.fromEntries(Object.entries(hdModules).map(([k, v]) => [fileId(k), v]));
 
-function buildList() {
-    if (sources.length >= 40) return sources.slice();
-    const n = sources.length;
-    const stride = [2, 3, 5, 7, 11].find((s) => gcd(s, n) === 1) || 1;
-    return Array.from({ length: PROTOTYPE_TARGET }, (_, i) => sources[(i * stride) % n]);
-}
-const photos = buildList();
+const photos = [];
+const usedIds = new Set();
+
+(coleccionData.items || []).forEach((item) => {
+    const src = displayById[item.id];
+    if (!src) return;
+    usedIds.add(item.id);
+    photos.push({
+        id: item.id,
+        src,
+        hd: hdById[item.id] || src,
+        focus: item.focus || '50% 50%',
+    });
+});
+
+// Si se agregan archivos .webp nuevos manualmente a assets/coleccion/, se incorporan automáticamente
+Object.keys(displayById)
+    .sort()
+    .forEach((id) => {
+        if (usedIds.has(id)) return;
+        photos.push({
+            id,
+            src: displayById[id],
+            hd: hdById[id] || displayById[id],
+            focus: '50% 50%',
+        });
+    });
+
 const TOTAL = photos.length;
 
 const CHAPTERS = ['Destellos', 'Encuentro', 'Promesa', 'Ternura', 'Eternidad'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const PER_CHAPTER = Math.ceil(TOTAL / CHAPTERS.length);
+const numChapters = Math.min(CHAPTERS.length, Math.max(1, TOTAL));
+const chapterIndexOf = (i) => Math.min(numChapters - 1, Math.floor((i * numChapters) / TOTAL));
 
 /**
  * Composición horizontal para PC (w, h, y, ml) y Móvil (mw, mh, my, mml):
- * marcos rectangulares y cuadrados con diversas puntas y bordes.
+ * marcos rectangulares horizontales (3:2) y cuadrados con diversas puntas y bordes.
  */
 const LAYOUT = [
-    { w: '24vw', h: '56vh', y: '-5vh',  mw: '62vw', mh: '44vh', my: '-4vh',  shape: 'rect', outline: true },
-    { w: '19vw', h: '19vw', y: '14vh',  mw: '52vw', mh: '52vw', my: '12vh',  shape: 'square', rot: -2 },
-    { w: '23vw', h: '48vh', y: '-10vh', mw: '60vw', mh: '40vh', my: '-9vh',  shape: 'leaf', outline: true },
-    { w: '32vw', h: '58vh', y: '3vh',   mw: '70vw', mh: '46vh', my: '2vh',   shape: 'round' },
-    { w: '20vw', h: '20vw', y: '-11vh', mw: '54vw', mh: '54vw', my: '-9vh',  shape: 'cut-corner', rot: 1.5, outline: true },
-    { w: '26vw', h: '44vh', y: '10vh',  mw: '64vw', mh: '38vh', my: '9vh',   shape: 'arch' },
-    { w: '18vw', h: '18vw', y: '-8vh',  mw: '50vw', mh: '50vw', my: '-7vh',  shape: 'leaf-alt', outline: true },
-    { w: '22vw', h: '48vh', y: '11vh',  mw: '58vw', mh: '42vh', my: '10vh',  shape: 'rect', ml: '-2vw', mml: '-4vw', rot: -1.5 },
-    { w: '21vw', h: '21vw', y: '-6vh',  mw: '52vw', mh: '52vw', my: '-6vh',  shape: 'round', ml: '-1.5vw', mml: '-3vw', outline: true },
-    { w: '25vw', h: '52vh', y: '4vh',   mw: '62vw', mh: '44vh', my: '4vh',   shape: 'dome-bottom', rot: 1 },
+    { w: '32vw', h: '38vh', y: '-6vh',  mw: '78vw', mh: '28vh', my: '-5vh', shape: 'rect', outline: true },
+    { w: '21vw', h: '21vw', y: '11vh',  mw: '58vw', mh: '58vw', my: '9vh',  shape: 'square', rot: -1.8 },
+    { w: '30vw', h: '36vh', y: '-9vh',  mw: '76vw', mh: '27vh', my: '-8vh', shape: 'leaf', outline: true },
+    { w: '36vw', h: '43vh', y: '3vh',   mw: '82vw', mh: '30vh', my: '2vh',  shape: 'round' },
+    { w: '20vw', h: '20vw', y: '-10vh', mw: '56vw', mh: '56vw', my: '-8vh', shape: 'cut-corner', rot: 1.5, outline: true },
+    { w: '31vw', h: '37vh', y: '9vh',   mw: '76vw', mh: '27vh', my: '8vh',  shape: 'arch' },
+    { w: '19vw', h: '19vw', y: '-7vh',  mw: '54vw', mh: '54vw', my: '-6vh', shape: 'leaf-alt', outline: true },
+    { w: '33vw', h: '39vh', y: '10vh',  mw: '78vw', mh: '28vh', my: '8vh',  shape: 'rect', ml: '-1.5vw', mml: '-3vw', rot: -1.2 },
+    { w: '22vw', h: '22vw', y: '-6vh',  mw: '58vw', mh: '58vw', my: '-5vh', shape: 'round', ml: '-1vw', mml: '-2vw', outline: true },
+    { w: '31vw', h: '37vh', y: '4vh',   mw: '76vw', mh: '27vh', my: '3vh',  shape: 'dome-bottom', rot: 1 },
 ];
 
 const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -71,6 +99,10 @@ const track = $('#col-track');
 const svg = $('#col-svg');
 const path = $('#col-path');
 const bead = $('#col-bead');
+const hud = $('#col-hud');
+const hudBar = $('#col-hud-bar');
+const hudTicks = $('#col-hud-ticks');
+const prologue = $('#col-prologue');
 const hudNow = $('#col-hud-now');
 const hudChapter = $('#col-hud-chapter');
 const hudFill = $('#col-hud-fill');
@@ -79,35 +111,43 @@ $('#col-hud-total').textContent = pad(TOTAL);
 $('#col-count-text').textContent = TOTAL;
 
 // Fotos del hero
-$$('[data-hero]').forEach((img) => { img.src = sources[+img.dataset.hero % sources.length]; });
+const heroIndices = Array.isArray(coleccionData.heroIndices) ? coleccionData.heroIndices : [];
+$$('[data-hero]').forEach((img) => {
+    const slot = +img.dataset.hero;
+    const idx = heroIndices[slot] !== undefined ? heroIndices[slot] % TOTAL : slot % TOTAL;
+    const item = photos[idx];
+    if (!item) return;
+    img.src = item.src;
+    img.style.setProperty('--fp', item.focus);
+});
 
 /* ───────────────────────── Construcción del DOM (con carga progresiva) ───────────────────────── */
 const frag = document.createDocumentFragment();
 
-photos.forEach((src, i) => {
-    if (i % PER_CHAPTER === 0) {
-        const c = Math.floor(i / PER_CHAPTER);
+photos.forEach((item, i) => {
+    const chIdx = chapterIndexOf(i);
+    if (i === 0 || chIdx !== chapterIndexOf(i - 1)) {
         const ch = document.createElement('div');
         ch.className = 'col-chapter';
-        ch.innerHTML = `<span class="col-chapter__no">Capítulo ${ROMAN[c]}</span><span class="col-chapter__word">${CHAPTERS[c % CHAPTERS.length]}</span>`;
+        ch.innerHTML = `<span class="col-chapter__no">Capítulo ${ROMAN[chIdx]}</span><span class="col-chapter__word">${CHAPTERS[chIdx % CHAPTERS.length]}</span>`;
         frag.appendChild(ch);
     }
     const L = LAYOUT[i % LAYOUT.length];
     const eager = i < 6;
     const el = document.createElement('article');
     el.className = `col-piece col-piece--${L.shape}${L.outline ? ' col-piece--outline' : ''}`;
-    el.style.cssText = `--w:${L.w};--h:${L.h};--y:${L.y};--ml:${L.ml || '0px'};--mw:${L.mw};--mh:${L.mh};--my:${L.my};--mml:${L.mml || '0px'}`;
+    el.style.cssText = `--w:${L.w};--h:${L.h};--y:${L.y};--ml:${L.ml || '0px'};--mw:${L.mw};--mh:${L.mh};--my:${L.my};--mml:${L.mml || '0px'};--fp:${item.focus}`;
     el.dataset.index = i;
     el.dataset.rot = L.rot || 0;
-    el.dataset.chapter = `Capítulo ${ROMAN[Math.floor(i / PER_CHAPTER)]}`;
+    el.dataset.chapter = `Capítulo ${ROMAN[chIdx]}`;
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', `Ampliar foto ${i + 1} de ${TOTAL}`);
     el.innerHTML = `
-        <span class="col-piece__no">Nº ${pad(i + 1)} <b>/ ${pad(TOTAL)}</b></span>
+        <span class="col-piece__no"><span>Nº ${pad(i + 1)} <b>/ ${pad(TOTAL)}</b></span><em class="col-piece__zoom" aria-hidden="true">Ampliar +</em></span>
         <div class="col-piece__shape">
             <i class="col-piece__outline"></i>
-            <div class="col-piece__fig"><img src="${eager ? src : BLANK_GIF}" ${eager ? '' : `data-src="${src}"`} alt="Argollas de matrimonio Torrealba Joyas — colección Hilo de Oro, foto ${i + 1}" loading="lazy" decoding="async"></div>
+            <div class="col-piece__fig"><img src="${eager ? item.src : BLANK_GIF}" ${eager ? '' : `data-src="${item.src}"`} alt="Alta joyería Torrealba Joyas — colección Hilo de Oro, pieza ${i + 1}" loading="lazy" decoding="async"></div>
         </div>`;
     frag.appendChild(el);
 });
@@ -183,10 +223,23 @@ const resetZoom = (animate = false) => {
 };
 
 function lbSet(i) {
-    lbIndex = (i + TOTAL) % TOTAL;
-    lbImg.src = photos[lbIndex];
-    lbImg.alt = `Foto ${lbIndex + 1} de ${TOTAL}`;
-    lbCap.textContent = `Nº ${pad(lbIndex + 1)} / ${pad(TOTAL)}`;
+    const targetIdx = (i + TOTAL) % TOTAL;
+    lbIndex = targetIdx;
+    const item = photos[targetIdx];
+    const chLabel = pieces[targetIdx]?.dataset.chapter || '';
+    lbImg.src = item.src;
+    lbImg.alt = `Alta joyería Torrealba Joyas — pieza ${targetIdx + 1} de ${TOTAL}`;
+    lbCap.textContent = `${chLabel ? chLabel + ' · ' : ''}Nº ${pad(targetIdx + 1)} / ${pad(TOTAL)}`;
+
+    if (item.hd && item.hd !== item.src) {
+        const hdPreload = new Image();
+        hdPreload.onload = () => {
+            if (lbIndex === targetIdx) {
+                lbImg.src = item.hd;
+            }
+        };
+        hdPreload.src = item.hd;
+    }
 }
 
 async function lbOpen(i, fromEl) {
@@ -286,6 +339,12 @@ const endPtr = (e) => {
             if (!drag.onImg) lbClose();
             else if (z.s > 1) applyZoom(1, 0, 0);
             else zoomAt(CLICK_ZOOM, e.clientX, e.clientY);
+        } else if (z.s <= 1.02) {
+            const dx = e.clientX - drag.sx;
+            const dy = e.clientY - drag.sy;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                lbStep(dx < 0 ? 1 : -1);
+            }
         }
         drag = null;
     }
@@ -330,18 +389,24 @@ mm.add(
         const frameIns = frames.map((f) => $('.col-frame__in', f));
 
         if (reduce) {
+            section.classList.remove('col-horizontal');
+            stage.classList.remove('col-combined');
+            document.documentElement.classList.remove('col-from-landing');
+            $('#col-entry-curtain')?.remove();
             gsap.set('.col-spark', { opacity: 0.7 });
             return;
         }
 
         /* ── Acto I · intro (idéntica en PC y Móvil) ── */
+        const fromLanding = document.documentElement.classList.contains('col-from-landing');
+        const entryCurtain = $('#col-entry-curtain');
         const circA = $('#col-ring-a');
         const circB = $('#col-ring-b');
         const lenA = 2 * Math.PI * 92;
         gsap.set(circA, { strokeDasharray: lenA, strokeDashoffset: lenA });
         gsap.set(circB, { strokeDasharray: '1 9', opacity: 0 });
 
-        const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        const intro = gsap.timeline({ defaults: { ease: 'power3.out' }, paused: fromLanding });
         intro
             .to(circA, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 0)
             .to(circB, { opacity: 0.8, duration: 1 }, 0.8)
@@ -364,6 +429,58 @@ mm.add(
                 });
             }, 1.2);
 
+        if (fromLanding && entryCurtain) {
+            const heroImgs = $$('[data-hero]').map((img) => img.decode().catch(() => {}));
+            const ready = Promise.race([
+                Promise.all(heroImgs),
+                new Promise((r) => setTimeout(r, 750)),
+            ]);
+            ready.then(() => {
+                gsap.to(entryCurtain, {
+                    opacity: 0,
+                    scale: 1.03,
+                    duration: 0.72,
+                    ease: 'power2.inOut',
+                    onStart: () => {
+                        setTimeout(() => intro.play(0), 160);
+                    },
+                    onComplete: () => {
+                        document.documentElement.classList.remove('col-from-landing');
+                        entryCurtain.remove();
+                    },
+                });
+            });
+        }
+
+        let cleanupHeroParallax = null;
+        if (desk && matchMedia('(hover: hover)').matches) {
+            intro.eventCallback('onComplete', () => {
+                const heroEl = $('#col-hero');
+                if (!heroEl) return;
+                const movers = frameIns.map((el, i) => ({
+                    qx: gsap.quickTo(el, 'x', { duration: 0.7, ease: 'power3.out' }),
+                    qy: gsap.quickTo(el, 'y', { duration: 0.7, ease: 'power3.out' }),
+                    depth: 6 + (i % 3) * 1.5,
+                }));
+                const reset = () => movers.forEach((m) => { m.qx(0); m.qy(0); });
+                const onMove = (e) => {
+                    if (window.scrollY >= 40) { reset(); return; }
+                    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+                    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+                    movers.forEach((m) => {
+                        m.qx(nx * m.depth);
+                        m.qy(ny * m.depth);
+                    });
+                };
+                heroEl.addEventListener('pointermove', onMove, { passive: true });
+                heroEl.addEventListener('pointerleave', reset);
+                cleanupHeroParallax = () => {
+                    heroEl.removeEventListener('pointermove', onMove);
+                    heroEl.removeEventListener('pointerleave', reset);
+                };
+            });
+        }
+
         gsap.to(circB, { rotation: -360, svgOrigin: '100 100', duration: 90, repeat: -1, ease: 'none' });
         gsap.utils.toArray('.col-spark').forEach((sp, i) => {
             gsap.fromTo(sp, { opacity: 0, scale: 0.4, rotation: 0 },
@@ -376,6 +493,7 @@ mm.add(
 
         const vw = () => window.innerWidth;
         const heroLen = () => window.innerHeight * (desk ? 1.15 : 0.95);
+        const dwellLen = () => window.innerHeight * (desk ? 0.38 : 0.32);
         const maxX = () => Math.max(0, track.scrollWidth - vw());
         const scrollLen = () => maxX() * (desk ? 0.62 : 0.55);
 
@@ -387,7 +505,7 @@ mm.add(
         const master = ScrollTrigger.create({
             trigger: stage,
             start: 'top top',
-            end: () => '+=' + (heroLen() + scrollLen()),
+            end: () => '+=' + (heroLen() + dwellLen() + scrollLen()),
             pin: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
@@ -420,14 +538,23 @@ mm.add(
             }, 0);
         });
 
-        heroTl.fromTo(section, { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.4 }, 0.55);
+        heroTl
+            .fromTo(section, { opacity: 0 }, { opacity: 1, ease: 'power2.out', duration: 0.42 }, 0.48)
+            .fromTo('#col-prologue-inner',
+                { y: 26, scale: 0.97, opacity: 0 },
+                { y: 0, scale: 1, opacity: 1, ease: 'power2.out', duration: 0.44 }, 0.5);
 
         // Tabla pre-muestreada del hilo dorado (evita getPointAtLength en cada frame de scroll)
         const SAMPLES = 400;
         const lutX = new Float32Array(SAMPLES + 1);
         const lutY = new Float32Array(SAMPLES + 1);
         let trackW = 1;
+        let threadStartX = 0;
         let centers = [];
+        let chapterEls = [];
+        let chapterWords = [];
+        let chapterCenters = [];
+        let tickButtons = [];
 
         const buildThread = () => {
             const H = track.clientHeight;
@@ -435,8 +562,9 @@ mm.add(
             svg.setAttribute('width', trackW);
             svg.setAttribute('height', H);
 
+            threadStartX = prologue ? prologue.offsetLeft + prologue.offsetWidth * 0.94 : 0;
             const nodes = $$('.col-piece, .col-chapter', track);
-            const pts = [{ x: 0, y: H * 0.5 }];
+            const pts = [{ x: threadStartX, y: H * 0.5 }];
             let k = 0;
             nodes.forEach((n) => {
                 const isPiece = n.classList.contains('col-piece');
@@ -463,6 +591,24 @@ mm.add(
                 lutY[s] = pt.y;
             }
             centers = pieces.map((p) => p.offsetLeft + p.offsetWidth / 2);
+
+            chapterEls = $$('.col-chapter', track);
+            chapterWords = chapterEls.map((c) => $('.col-chapter__word', c));
+            chapterCenters = chapterEls.map((c) => c.offsetLeft + c.offsetWidth / 2);
+
+            if (hudTicks) {
+                const w = vw();
+                const mX = Math.max(1, maxX());
+                const barDenom = Math.max(1, mX - w * 0.6);
+                hudTicks.innerHTML = chapterEls.map((c, idx) => {
+                    const p = idx === 0
+                        ? clamp((c.offsetLeft - w * 0.3) / mX, 0, 1)
+                        : clamp((c.offsetLeft - w * 0.12) / mX, 0, 1);
+                    const barFrac = clamp((p * mX - w * 0.6) / barDenom, 0, 1);
+                    return `<button type="button" class="col-hud__tick" style="left:${(barFrac * 100).toFixed(2)}%" data-prog="${p.toFixed(4)}" data-bar="${barFrac.toFixed(4)}" data-label="${ROMAN[idx]} · ${CHAPTERS[idx % CHAPTERS.length]}" aria-label="Ir a Capítulo ${ROMAN[idx]}"></button>`;
+                }).join('');
+                tickButtons = $$('.col-hud__tick', hudTicks);
+            }
         };
         buildThread();
 
@@ -470,8 +616,8 @@ mm.add(
         const onProgress = (p) => {
             const w = vw();
             const sx = p * maxX();
-            const x = sx + w * 0.62;
-            const frac = clamp(x / trackW, 0, 1);
+            const leadX = sx + w * 0.62;
+            const frac = clamp((leadX - threadStartX) / Math.max(1, trackW - threadStartX), 0, 1);
             path.style.strokeDashoffset = String(1 - frac);
 
             const fIdx = frac * SAMPLES;
@@ -479,21 +625,49 @@ mm.add(
             const t = fIdx - i0;
             bead.setAttribute('cx', lutX[i0] + (lutX[i0 + 1] - lutX[i0]) * t);
             bead.setAttribute('cy', lutY[i0] + (lutY[i0 + 1] - lutY[i0]) * t);
-            hudFill.style.transform = `scaleX(${p})`;
+            bead.style.opacity = frac > 0.004 ? '1' : '0';
 
-            // Parallax horizontal solo en las piezas visibles dentro del viewport
+            const hudOp = clamp((sx - w * 0.25) / (w * 0.35), 0, 1);
+            if (hud) {
+                hud.style.opacity = String(hudOp);
+                hud.classList.toggle('is-visible', hudOp > 0.2);
+            }
+            const galleryP = clamp((sx - w * 0.6) / Math.max(1, maxX() - w * 0.6), 0, 1);
+            hudFill.style.transform = `scaleX(${galleryP})`;
+
+            tickButtons.forEach((btn) => {
+                btn.classList.toggle('is-active', galleryP >= +btn.dataset.bar - 0.005);
+            });
+
+            // Parallax horizontal hacia el interior + contador preciso hasta 47/47
             const viewCenter = sx + w * 0.5;
+            const refX = sx + w * (0.42 + 0.44 * p);
             const span = w * 0.9;
             let idx = 0;
+            let bestDist = Infinity;
             for (let i = 0; i < centers.length; i++) {
                 const c = centers[i];
-                if (c <= viewCenter) idx = i;
+                const d = Math.abs(c - refX);
+                if (d < bestDist) {
+                    bestDist = d;
+                    idx = i;
+                }
                 const diff = c - viewCenter;
                 if (diff > -span && diff < span) {
-                    const shift = (diff / span) * 8;
+                    const shift = -(diff / span) * 5;
                     pieceImgs[i].style.transform = `translate3d(${shift.toFixed(2)}%, 0, 0)`;
                 }
             }
+            if (p > 0.988) idx = centers.length - 1;
+            else if (sx < w * 0.75) idx = 0;
+
+            for (let c = 0; c < chapterCenters.length; c++) {
+                const cDiff = chapterCenters[c] - viewCenter;
+                if (cDiff > -span * 1.2 && cDiff < span * 1.2 && chapterWords[c]) {
+                    chapterWords[c].style.transform = `translate3d(${((-cDiff / span) * 22).toFixed(1)}px, 0, 0)`;
+                }
+            }
+
             if (idx !== lastIdx) {
                 lastIdx = idx;
                 hudNow.textContent = pad(idx + 1);
@@ -501,18 +675,44 @@ mm.add(
             }
         };
 
-        gsap.to(track, {
+        const horizTween = gsap.to(track, {
             x: () => -maxX(),
             ease: 'none',
             scrollTrigger: {
                 trigger: stage,
-                start: () => master.start + heroLen(),
-                end: () => master.start + heroLen() + scrollLen(),
+                start: () => master.start + heroLen() + dwellLen(),
+                end: () => master.start + heroLen() + dwellLen() + scrollLen(),
                 scrub: 0.45,
                 invalidateOnRefresh: true,
                 onRefresh: (self) => { buildThread(); onProgress(self.progress); },
                 onUpdate: (self) => onProgress(self.progress),
             },
+        });
+        const horizST = horizTween.scrollTrigger;
+
+        const onHudBarClick = (e) => {
+            if (!horizST) return;
+            const tick = e.target.closest('.col-hud__tick');
+            let targetProg;
+            if (tick) {
+                targetProg = +tick.dataset.prog;
+            } else {
+                const rect = hudBar.getBoundingClientRect();
+                const barFrac = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+                const w = vw();
+                const mX = Math.max(1, maxX());
+                const sxTarget = w * 0.6 + barFrac * Math.max(1, mX - w * 0.6);
+                targetProg = clamp(sxTarget / mX, 0, 1);
+            }
+            const yTarget = horizST.start + targetProg * (horizST.end - horizST.start);
+            window.scrollTo({ top: yTarget, behavior: 'smooth' });
+        };
+        hudBar?.addEventListener('click', onHudBarClick);
+
+        /* ── Créditos de la sesión ── */
+        gsap.from('[data-credits]', {
+            y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.12,
+            scrollTrigger: { trigger: '#col-credits', start: 'top 85%' },
         });
 
         /* ── Acto III ── */
@@ -522,10 +722,16 @@ mm.add(
         });
 
         return () => {
+            if (cleanupHeroParallax) cleanupHeroParallax();
+            hudBar?.removeEventListener('click', onHudBarClick);
             section.classList.remove('col-horizontal');
             stage.classList.remove('col-combined');
         };
     }
 );
+
+$('#col-back-top')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 window.addEventListener('load', () => ScrollTrigger.refresh());

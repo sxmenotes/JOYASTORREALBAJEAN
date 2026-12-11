@@ -14,9 +14,18 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <link rel="icon" type="image/png" href="assets/favicon.png">
+    <script>
+        document.documentElement.classList.add('col-js');
+        if (sessionStorage.getItem('torrealba_col_transition') === '1') {
+            sessionStorage.removeItem('torrealba_col_transition');
+            document.documentElement.classList.add('col-from-landing');
+        }
+    </script>
+    <link rel="stylesheet" href="/src/main.css">
+    <link rel="stylesheet" href="/src/coleccion.css">
     <title>Colección Hilo de Oro | Torrealba Joyas</title>
     <meta name="description"
-        content="Hilo de Oro: nueva colección fotográfica de Torrealba Joyas. Argollas de matrimonio y anillos de compromiso en Talca, Región del Maule.">
+        content="Hilo de Oro: colección fotográfica de alta joyería, argollas de matrimonio y anillos de compromiso artesanales de Torrealba Joyas en Talca, Región del Maule.">
     <!-- PROTOTIPO: no indexar hasta aprobar -->
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="https://www.torrealbajoyas.cl/coleccion.html">
@@ -39,6 +48,17 @@
 </head>
 
 <body class="bg-background text-on-surface">
+
+    <div id="col-entry-curtain" class="col-entry-curtain" aria-hidden="true">
+        <div class="col-entry-curtain__inner">
+            <svg class="col-entry-curtain__ring" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="28" stroke="#d4af37" stroke-width="1" />
+                <circle cx="32" cy="32" r="22" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="1.5 6" opacity="0.75" />
+            </svg>
+            <span class="col-entry-curtain__kicker">Nueva Colección</span>
+            <div class="col-entry-curtain__title">Hilo de <span>Oro</span></div>
+        </div>
+    </div>
 
     <header id="main-header"
         class="bg-background/90 backdrop-blur-md text-primary relative w-full z-50 border-b border-outline-variant transition-all duration-300">
@@ -87,7 +107,7 @@
     </div>
 
     <main>
-        <div id="col-stage" class="col-stage">
+        <div id="col-stage" class="col-stage col-combined">
             <!-- Fondo: patrón de siluetas (anillos, diamantes, brillos) a baja opacidad -->
             <div class="col-pattern" id="col-pattern" aria-hidden="true"></div>
 
@@ -132,7 +152,7 @@
                             <span class="col-hero__line"><em data-split>de</em> <span class="col-hero__gold"
                                     data-split>Oro</span></span>
                         </h1>
-                        <p class="col-hero__script font-great-vibes">una historia en <span id="col-count-text">45</span>
+                        <p class="col-hero__script font-great-vibes">una historia en <span id="col-count-text">47</span>
                             instantes</p>
                     </div>
 
@@ -140,37 +160,37 @@
                     <div class="col-frame col-frame--a" data-side="-1">
                         <div class="col-frame__in">
                             <div class="col-frame__fig col-shape--arch"><img data-hero="0"
-                                    alt="Argollas de oro sobre flores blancas" fetchpriority="high" decoding="async">
+                                    alt="Alta joyería artesanal Torrealba Joyas — pieza destacada 1" fetchpriority="high" decoding="async">
                             </div>
                         </div>
                     </div>
                     <div class="col-frame col-frame--b" data-side="-1">
                         <div class="col-frame__in">
-                            <div class="col-frame__fig col-shape--square"><img data-hero="3" alt="Argollas sobre encaje"
+                            <div class="col-frame__fig col-shape--square"><img data-hero="3" alt="Alta joyería artesanal Torrealba Joyas — pieza destacada 2"
                                     decoding="async"></div>
                         </div>
                     </div>
                     <div class="col-frame col-frame--e" data-side="-1">
                         <div class="col-frame__in">
                             <div class="col-frame__fig col-shape--rect"><img data-hero="4"
-                                    alt="Argollas torcidas sobre seda" decoding="async"></div>
+                                    alt="Alta joyería artesanal Torrealba Joyas — pieza destacada 3" decoding="async"></div>
                         </div>
                     </div>
                     <div class="col-frame col-frame--c" data-side="1">
                         <div class="col-frame__in">
                             <div class="col-frame__fig col-shape--leaf"><img data-hero="1"
-                                    alt="Argollas sobre cojín de satén" fetchpriority="high" decoding="async"></div>
+                                    alt="Alta joyería artesanal Torrealba Joyas — pieza destacada 4" fetchpriority="high" decoding="async"></div>
                         </div>
                     </div>
                     <div class="col-frame col-frame--d" data-side="1">
                         <div class="col-frame__in">
                             <div class="col-frame__fig col-shape--leaf-alt"><img data-hero="2"
-                                    alt="Argollas sobre carta manuscrita" decoding="async"></div>
+                                    alt="Alta joyería artesanal Torrealba Joyas — pieza destacada 5" decoding="async"></div>
                         </div>
                     </div>
                     <div class="col-frame col-frame--f" data-side="1">
                         <div class="col-frame__in">
-                            <div class="col-frame__fig col-shape--round"><img data-hero="5" alt="Argollas de matrimonio"
+                            <div class="col-frame__fig col-shape--round"><img data-hero="5" alt="Alta joyería artesanal Torrealba Joyas — pieza destacada 6"
                                     decoding="async"></div>
                         </div>
                     </div>
@@ -183,14 +203,15 @@
             </section>
 
             <!-- ═══════ ACTO II · EL HILO: galería horizontal con hilo dorado ═══════ -->
-            <section id="col-thread" class="col-thread">
+            <section id="col-thread" class="col-thread col-horizontal">
                 <div class="col-thread__pin" id="col-pin">
-                    <div class="col-hud" aria-hidden="true">
+                    <div class="col-hud" id="col-hud" aria-hidden="true">
                         <span class="col-hud__chapter font-label-caps uppercase" id="col-hud-chapter">Capítulo I</span>
                         <span class="col-hud__count"><b id="col-hud-now">01</b> <i>/</i> <span
-                                id="col-hud-total">45</span></span>
-                        <div class="col-hud__bar">
+                                id="col-hud-total">47</span></span>
+                        <div class="col-hud__bar" id="col-hud-bar">
                             <div id="col-hud-fill"></div>
+                            <div class="col-hud__ticks" id="col-hud-ticks"></div>
                         </div>
                     </div>
 
@@ -200,11 +221,59 @@
                                 stroke-linecap="round" />
                             <circle id="col-bead" r="7" fill="#d4af37" stroke="#fff" stroke-width="2.5" />
                         </svg>
+                        <div class="col-prologue" id="col-prologue">
+                            <div class="col-prologue__inner" id="col-prologue-inner">
+                                <div class="col-prologue__emblem" aria-hidden="true">
+                                    <svg width="46" height="30" viewBox="0 0 46 30" fill="none" stroke="#d4af37"
+                                        stroke-width="1.15">
+                                        <circle cx="17" cy="17" r="9.5" />
+                                        <circle cx="29" cy="17" r="9.5" />
+                                        <path d="M23 2l2.6 3.8L23 9.6l-2.6-3.8L23 2Z" fill="#d4af37" stroke="none" />
+                                    </svg>
+                                </div>
+                                <p class="col-prologue__kicker font-label-caps uppercase">Bienvenida · El arte del
+                                    detalle</p>
+                                <h2 class="col-prologue__title">
+                                    El valor de lo hecho a mano, <span class="font-great-vibes text-secondary">para toda
+                                        la vida</span>
+                                </h2>
+                                <span class="col-prologue__rule" aria-hidden="true"></span>
+                                <p class="col-prologue__text">
+                                    Nuestra nueva colección fotográfica fue hecha pensando en reflejar cada detalle de
+                                    nuestra orfebrería artesanal y tradicional, poniendo en valor todo el trabajo detrás
+                                    de uno de los elementos más importantes para el día de tu boda y para toda la vida.
+                                </p>
+                                <div class="col-prologue__foot">
+                                    <span class="col-prologue__sig">Taller Torrealba Joyas · Talca</span>
+                                    <span class="col-prologue__cue font-label-caps uppercase"
+                                        aria-hidden="true">Iniciar recorrido <i></i></span>
+                                </div>
+                            </div>
+                        </div>
                         <!-- Las piezas se inyectan desde src/coleccion.js -->
                     </div>
                 </div>
             </section>
         </div><!-- /col-stage -->
+
+        <!-- ═══════ AGRADECIMIENTOS DE LA SESIÓN FOTOGRÁFICA ═══════ -->
+        <section id="col-credits" class="col-credits" aria-label="Agradecimientos de la colección">
+            <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop text-center relative z-10">
+                <div class="col-credits__ornament" aria-hidden="true" data-credits>
+                    <span></span>
+                    <svg width="14" height="14" viewBox="-12 -12 24 24">
+                        <path d="M0 -11 Q0 0 11 0 Q0 0 0 11 Q0 0 -11 0 Q0 0 0 -11Z" fill="#d4af37" />
+                    </svg>
+                    <span></span>
+                </div>
+                <p class="col-credits__kicker font-label-caps uppercase" data-credits>Agradecimientos</p>
+                <p class="col-credits__text" data-credits>
+                    Torrealba Joyas agradece profundamente el trabajo y la dedicación de
+                    <em>Francisco Kandalaft</em> en fotografía y de <em>Cimma Producciones</em> en producción,
+                    quienes junto a la orfebrería artesanal de nuestro taller hicieron posible dar vida a esta colección.
+                </p>
+            </div>
+        </section>
 
         <!-- ═══════ ACTO III · CIERRE ═══════ -->
         <section id="col-outro" class="col-outro">
@@ -220,6 +289,11 @@
                 <div class="flex flex-col sm:flex-row gap-4 justify-center" data-outro>
                     <a href="contacto.html" class="col-btn col-btn--solid font-label-caps uppercase">Conversemos</a>
                     <a href="catalogo.html" class="col-btn col-btn--ghost font-label-caps uppercase">Ver catálogo</a>
+                </div>
+                <div class="mt-10" data-outro>
+                    <button type="button" id="col-back-top" class="col-back-top font-label-caps uppercase">
+                        Volver al inicio de la colección <span aria-hidden="true">↑</span>
+                    </button>
                 </div>
             </div>
         </section>
